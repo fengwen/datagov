@@ -22,3 +22,11 @@ body { margin: 0; }
 .card h3 { margin: 0 0 8px; font-size: 1rem; }
 .card code { font-size: 0.8rem; color: #52627c; }
 .badge { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #7a5b00; background: #fff3cd; border-radius: 4px; padding: 2px 6px; margin-bottom: 10px; }
+
+.module-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.module-nav button {
+  font: inherit; font-size: 0.85rem; cursor: pointer; padding: 6px 14px;
+  border: 1px solid #dde3ec; border-radius: 999px; background: #fff; color: #52627c;
+}
+.module-nav button:hover { border-color: #b9c6da; color: #1b2430; }
+.module-nav button.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
