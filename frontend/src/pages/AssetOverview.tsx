@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getAsset,
   getAssetQualityResults,
-  listAssets,
+  listAllAssets,
   type AssetDetail,
   type AssetSummary,
   type AssetType,
@@ -71,7 +71,7 @@ export default function AssetOverview() {
   useEffect(() => {
     let active = true;
     setListState("loading");
-    listAssets()
+    listAllAssets()
       .then((response) => {
         if (!active) return;
         setAssets(response.items);

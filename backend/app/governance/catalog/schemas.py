@@ -1,8 +1,8 @@
 """Pydantic schemas for the metadata catalog API."""
 
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas import UtcDateTime
 
 
 class AssetSummary(BaseModel):
@@ -30,8 +30,8 @@ class AssetDetail(AssetSummary):
 
     location: str
     description: str | None = None
-    created_at: datetime
-    updated_at: datetime
+    created_at: UtcDateTime
+    updated_at: UtcDateTime
 
 
 class AssetListResponse(BaseModel):

@@ -48,10 +48,16 @@ def fetch_latest_scores(db: Session, asset_ids: list[str]) -> dict[str, float]:
     stmt = (
         select(QualityResult)
         .where(QualityResult.asset_id.in_(asset_ids))
-        .order_by(QualityResult.asset_id, QualityResult.checked_at.desc())
+        .order_by(
+            QualityResult.asset_id,
+            QualityResult.checked_at.desc(),
+            QualityResult.id.desc(),
+        )
     )
     scores: dict[str, float] = {}
     for result in db.scalars(stmt):
-        # Ordered by asset, checked_at desc: the first row per asset is newest.
+        # Ordered by asset, checked_at desc, id desc: the first row per asset is
+        # newest. The id tie-breaker matches quality/service.fetch_results so the
+        # list's latest_score agrees with the first detail result row.
         scores.setdefault(result.asset_id, float(result.score))
     return scores

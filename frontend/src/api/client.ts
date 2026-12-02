@@ -65,6 +65,26 @@ export const listAssets = (
 ): Promise<AssetListResponse> =>
   apiGet<AssetListResponse>(`/api/v1/catalog/assets?limit=${limit}&offset=${offset}`);
 
+/**
+ * The most assets the catalog endpoint will return in one request. The overview
+ * needs every asset for its stats, search and filters, so it pages at this cap.
+ */
+const ASSET_PAGE_SIZE = 200;
+
+/** Fetch the full asset list by paging until the reported total is reached. */
+export async function listAllAssets(): Promise<AssetListResponse> {
+  const items: AssetSummary[] = [];
+  let total = 0;
+  do {
+    const page = await listAssets(ASSET_PAGE_SIZE, items.length);
+    total = page.total;
+    items.push(...page.items);
+    // A short (or empty) page means the tail; stop even if total drifted.
+    if (page.items.length < ASSET_PAGE_SIZE) break;
+  } while (items.length < total);
+  return { items, total };
+}
+
 export const getAsset = (assetId: string): Promise<AssetDetail> =>
   apiGet<AssetDetail>(`/api/v1/catalog/assets/${encodeURIComponent(assetId)}`);
 

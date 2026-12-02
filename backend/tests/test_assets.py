@@ -6,7 +6,7 @@ JSON and the FK both compile on SQLite, which keeps the tests portable.
 """
 
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
@@ -185,3 +185,109 @@ def test_quality_results_empty(seeded: TestClient) -> None:
     response = seeded.get("/api/v1/quality/assets/asset.missing/results")
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_latest_score_matches_first_result_on_checked_at_tie(client: TestClient) -> None:
+    """On identical ``checked_at`` the list's latest_score equals results[0]."""
+    session_dep = app.dependency_overrides[get_db]
+    db = next(session_dep())
+    tie = datetime(2026, 3, 1, 12, 0, tzinfo=timezone.utc)
+    try:
+        db.add(
+            Asset(
+                id="asset.mysql.tied",
+                name="tied",
+                asset_type="table",
+                source="mysql",
+                location="datagov.public.tied",
+                tags=[],
+            )
+        )
+        db.add_all(
+            [
+                QualityResult(
+                    asset_id="asset.mysql.tied",
+                    rule_name="rule_ten",
+                    dimension="completeness",
+                    status="failed",
+                    score=Decimal("10.00"),
+                    details=None,
+                    checked_at=tie,
+                ),
+                QualityResult(
+                    asset_id="asset.mysql.tied",
+                    rule_name="rule_twenty",
+                    dimension="completeness",
+                    status="failed",
+                    score=Decimal("20.00"),
+                    details=None,
+                    checked_at=tie,
+                ),
+            ]
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    listed = client.get("/api/v1/catalog/assets", params={"limit": 200}).json()
+    latest = {item["id"]: item["latest_score"] for item in listed["items"]}["asset.mysql.tied"]
+    first_result = client.get("/api/v1/quality/assets/asset.mysql.tied/results").json()[0]
+    assert latest == pytest.approx(first_result["score"])
+
+
+def test_timestamps_are_utc_aware(seeded: TestClient) -> None:
+    """Listed/detail/result datetimes carry an explicit UTC offset."""
+    detail = seeded.get("/api/v1/catalog/assets/asset.mysql.users").json()
+    results = seeded.get("/api/v1/quality/assets/asset.mysql.users/results").json()
+
+    for value in (detail["created_at"], detail["updated_at"]):
+        assert value.endswith(("+00:00", "Z")), value
+    for row in results:
+        assert row["checked_at"].endswith(("+00:00", "Z")), row["checked_at"]
+
+    # Parsed values are UTC (not shifted), so the browser renders local time.
+    marked = datetime.fromisoformat(results[0]["checked_at"])
+    assert marked.utcoffset() == timedelta(0)
+
+
+def _seed_many_assets(db: Session, count: int) -> None:
+    """Insert ``count`` bare assets so the list spans multiple pages."""
+    db.add_all(
+        Asset(
+            id=f"asset.bulk.item_{index:03d}",
+            name=f"item_{index:03d}",
+            asset_type="table",
+            source="mysql",
+            location=f"datagov.public.item_{index:03d}",
+            tags=[],
+        )
+        for index in range(count)
+    )
+    db.commit()
+
+
+def test_list_assets_pages_beyond_default_limit(client: TestClient) -> None:
+    """The overview's paging loop can pull every asset past the default 50."""
+    session_dep = app.dependency_overrides[get_db]
+    db = next(session_dep())
+    try:
+        _seed_many_assets(db, 60)
+    finally:
+        db.close()
+
+    first = client.get("/api/v1/catalog/assets", params={"limit": 200, "offset": 0}).json()
+    assert first["total"] == 60
+    assert len(first["items"]) == 60
+    # Paging by page size reconstructs the same full set the UI aggregates over.
+    collected: list[str] = []
+    offset = 0
+    while True:
+        page = client.get(
+            "/api/v1/catalog/assets", params={"limit": 25, "offset": offset}
+        ).json()
+        collected.extend(item["id"] for item in page["items"])
+        if offset + len(page["items"]) >= page["total"]:
+            break
+        offset += len(page["items"])
+    assert len(collected) == 60
+    assert len(set(collected)) == 60

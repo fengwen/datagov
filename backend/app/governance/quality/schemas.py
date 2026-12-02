@@ -1,8 +1,8 @@
 """Pydantic schemas for the data-quality API."""
 
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas import UtcDateTime
 
 
 class QualityResultOut(BaseModel):
@@ -21,4 +21,4 @@ class QualityResultOut(BaseModel):
     status: str
     score: float
     details: str | None = None
-    checked_at: datetime
+    checked_at: UtcDateTime
