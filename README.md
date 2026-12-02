@@ -1,1 +1,129 @@
 # datagov
+
+A runnable skeleton for an **AI + data governance** platform that keeps traditional
+data-governance capabilities (metadata catalog, data quality, lineage, classification,
+glossary) as first-class domain modules. This repository is intentionally a shell:
+modules expose interfaces, routers and TODOs so features can land in the right place.
+
+## Stack decisions
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Frontend | React + Vite + TypeScript (`frontend/`) | Fast local dev with HMR; TypeScript keeps the API client honest. |
+| Backend | Python + FastAPI (`backend/`) | Async-capable, typed, auto-generated OpenAPI docs; natural fit for AI libraries. |
+| Database | MySQL 8 (`docker-compose.yml`) | Owner's choice; relational tables suit governance metadata and audit records. |
+| ORM / migrations | SQLAlchemy 2.0 + Alembic | Stable SQL generation and versioned schema changes. |
+| MySQL driver | PyMySQL + cryptography | Pure-Python driver; supports MySQL 8's default `caching_sha2_password`. |
+
+## Layout
+
+```
+.
+├── docker-compose.yml          # local MySQL 8
+├── backend/
+│   ├── app/
+│   │   ├── main.py             # FastAPI app, CORS, router wiring
+│   │   ├── config.py           # env-driven settings
+│   │   ├── api/routes/health.py
+│   │   ├── db/                 # Base, engine, session dependency
+│   │   ├── governance/         # catalog, quality, lineage, classification, glossary
+│   │   │   └── <module>/{router.py,service.py}
+│   │   └── ai/                 # AIProvider interface + provider factory (extension point)
+│   ├── migrations/             # Alembic env.py, template, versions/
+│   ├── tests/                  # pytest smoke tests
+│   ├── alembic.ini
+│   ├── .env.example
+│   └── requirements.txt
+└── frontend/
+    ├── src/
+    │   ├── App.tsx             # app shell with backend status + module overview
+    │   ├── api/client.ts       # typed fetch wrapper
+    │   └── main.tsx
+    ├── vite.config.ts          # dev proxy for /api and /health
+    ├── .env.example
+    └── package.json
+```
+
+## Local setup
+
+Prerequisites: Docker, Python 3.10+, Node 20.19+.
+
+1. Start MySQL:
+
+   ```sh
+   docker compose up -d
+   ```
+
+   Default local credentials are `datagov` / `datagov` on database `datagov`
+   (overridable with `MYSQL_PASSWORD` in your shell environment).
+
+2. Backend:
+
+   ```sh
+   cd backend
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   cp .env.example .env            # optional: edit DATABASE_URL / CORS_ORIGINS
+   uvicorn app.main:app --reload --port 8000
+   ```
+
+   Open http://localhost:8000/docs for the generated API docs.
+   `GET /health` is a liveness probe that deliberately does not touch MySQL.
+
+3. Frontend (in a second terminal):
+
+   ```sh
+   cd frontend
+   npm install
+   cp .env.example .env            # optional: change VITE_BACKEND_URL
+   npm run dev
+   ```
+
+   Open http://localhost:5173. Vite proxies `/api` and `/health` to
+   `http://localhost:8000`, so no browser CORS setup is needed in dev.
+
+## Migrations and tests
+
+Run from `backend/` with the virtualenv active:
+
+```sh
+alembic upgrade head                              # apply migrations to MySQL
+alembic revision --autogenerate -m "add tables"   # after adding models to app/db/base.py metadata
+pytest -q                                         # backend smoke tests
+```
+
+Autogeneration only sees models imported in `migrations/env.py`; add new model
+modules to the import block there.
+
+Frontend checks:
+
+```sh
+cd frontend
+npm run build     # TypeScript check + production bundle in dist/
+```
+
+## Configuration
+
+Backend settings in `backend/.env` (all optional, defaults shown in `.env.example`):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APP_NAME` | `datagov` | Service name in API responses |
+| `ENVIRONMENT` | `local` | Deployment label |
+| `API_PREFIX` | `/api/v1` | Prefix for domain routers |
+| `CORS_ORIGINS` | `["http://localhost:5173"]` | Allowed browser origins (JSON list) |
+| `DATABASE_URL` | `mysql+pymysql://datagov:datagov@localhost:3306/datagov?charset=utf8mb4` | SQLAlchemy connection URL |
+
+Frontend: `VITE_BACKEND_URL` sets the dev proxy target; `VITE_API_BASE_URL` can
+point the built app at an absolute API URL. Never commit real secrets — `.env` is
+gitignored.
+
+## Extending the skeleton
+
+- **Governance feature**: implement the `Protocol` in `<module>/service.py`, add
+  SQLAlchemy models, then add routes to `<module>/router.py` (already mounted under
+  `API_PREFIX`). Register new model modules in `migrations/env.py` and generate a
+  migration.
+- **AI capability**: implement `app.ai.base.AIProvider` in a new module under
+  `app/ai/` and return it from `app.ai.service.get_ai_provider()`. No provider is
+  configured by default, so the factory currently raises `NotImplementedError`.
