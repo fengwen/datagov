@@ -27,22 +27,40 @@ modules expose interfaces, routers and TODOs so features can land in the right p
 │   │   ├── api/routes/health.py
 │   │   ├── db/                 # Base, engine, session dependency
 │   │   ├── governance/         # catalog, quality, lineage, classification, glossary
-│   │   │   └── <module>/{router.py,service.py}
+│   │   │   └── <module>/{router.py,service.py,models.py,schemas.py}
 │   │   └── ai/                 # AIProvider interface + provider factory (extension point)
 │   ├── migrations/             # Alembic env.py, template, versions/
+│   ├── scripts/seed_demo.py    # idempotent demo data loader
 │   ├── tests/                  # pytest smoke tests
 │   ├── alembic.ini
 │   ├── .env.example
 │   └── requirements.txt
 └── frontend/
     ├── src/
-    │   ├── App.tsx             # app shell with backend status + module overview
+    │   ├── App.tsx             # app shell + module switch (lands on Asset Overview)
     │   ├── api/client.ts       # typed fetch wrapper
+    │   ├── pages/AssetOverview.tsx  # asset overview module (stats, table, detail panel)
     │   └── main.tsx
     ├── vite.config.ts          # dev proxy for /api and /health
     ├── .env.example
     └── package.json
 ```
+
+## Features
+
+**Asset overview** (first business module) — the frontend lands on a read-only
+asset overview: a stats bar (total assets, per-type counts, average quality
+score), client-side search/filters, an asset table with color-coded latest
+quality scores, and a detail panel showing asset metadata plus its quality-check
+results. Backed by three endpoints (see `/docs`):
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/catalog/assets?limit&offset` | Asset list with each asset's latest score |
+| GET | `/api/v1/catalog/assets/{asset_id}` | One asset's full detail (404 when absent) |
+| GET | `/api/v1/quality/assets/{asset_id}/results` | An asset's quality results, newest first |
+
+The other governance modules remain read-only placeholders.
 
 ## Local setup
 
@@ -89,11 +107,16 @@ Run from `backend/` with the virtualenv active:
 ```sh
 alembic upgrade head                              # apply migrations to MySQL
 alembic revision --autogenerate -m "add tables"   # after adding models to app/db/base.py metadata
+python -m scripts.seed_demo                        # load demo assets + quality results (idempotent)
 pytest -q                                         # backend smoke tests
 ```
 
 Autogeneration only sees models imported in `migrations/env.py`; add new model
 modules to the import block there.
+
+`scripts/seed_demo.py` wipes and re-inserts eight example assets plus their
+quality results, so it is safe to re-run. It uses `DATABASE_URL`, so run
+`alembic upgrade head` first.
 
 Frontend checks:
 

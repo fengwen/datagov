@@ -1,0 +1,238 @@
+/* Asset Overview module styles. Reuses the shell's variables and base classes
+   (.card, .badge, .status, .muted) and adds module-specific bits. */
+
+.overview__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.overview__head {
+  margin-bottom: 16px;
+}
+
+/* ---- Stat bar ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: #fff;
+  border: 1px solid #dde3ec;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat__label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #60708a;
+}
+
+.stat__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1b2430;
+}
+
+/* ---- Filters ---- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filters input,
+.filters select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #dde3ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b2430;
+}
+
+.filters input[type="search"] {
+  flex: 1 1 240px;
+}
+
+/* ---- Asset table ---- */
+.table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.asset-table,
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.asset-table th,
+.asset-table td,
+.results-table th,
+.results-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef1f6;
+  vertical-align: top;
+}
+
+.asset-table thead th,
+.results-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #60708a;
+  background: #fafbfd;
+}
+
+.asset-table tbody tr:last-child td,
+.results-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.asset-table tbody tr.is-selected {
+  background: #eef4ff;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-name {
+  display: block;
+  font-weight: 600;
+}
+
+.asset-id {
+  display: block;
+  font-size: 0.75rem;
+  color: #8090a6;
+  word-break: break-all;
+}
+
+.empty-cell {
+  text-align: center;
+  color: #8090a6;
+  padding: 24px;
+}
+
+.asset-table button,
+.link-button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #c8d3e3;
+  background: #fff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  padding: 5px 12px;
+}
+
+.asset-table button:hover {
+  background: #eef4ff;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #1d4ed8;
+}
+
+/* ---- Score badges (thresholds: >=90 good, 70-89 warn, <70 bad) ---- */
+.badge.score--good { background: #dcf5e6; color: #11643a; }
+.badge.score--warn { background: #fff3cd; color: #7a5b00; }
+.badge.score--bad { background: #fde3e3; color: #8b1f1f; }
+.badge.score--none { background: #e9edf3; color: #60708a; }
+
+/* ---- Quality status pills ---- */
+.status--passed { background: #dcf5e6; color: #11643a; }
+.status--failed { background: #fde3e3; color: #8b1f1f; }
+.status--warning { background: #fff3cd; color: #7a5b00; }
+
+/* ---- Detail panel ---- */
+.detail-panel {
+  margin-top: 20px;
+}
+
+.detail-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.detail-panel__head h3 {
+  margin: 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 20px;
+}
+
+.detail-grid dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #60708a;
+  margin-bottom: 2px;
+}
+
+.detail-grid dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.detail-grid code {
+  font-size: 0.82rem;
+  color: #52627c;
+}
+
+.detail-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.75rem;
+  background: #eef1f6;
+  color: #52627c;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+.results-title {
+  margin: 4px 0 10px;
+  font-size: 1rem;
+}
+
+.results-table {
+  border: 1px solid #eef1f6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.error-text {
+  color: #8b1f1f;
+  background: #fde3e3;
+  border-radius: 8px;
+  padding: 10px 12px;
+}

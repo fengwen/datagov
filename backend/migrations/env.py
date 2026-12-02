@@ -9,7 +9,8 @@ from app.config import settings
 from app.db.base import Base
 
 # Import new domain model modules here so autogenerate sees their tables.
-# e.g. from app.governance.catalog import models  # noqa: F401
+from app.governance.catalog import models as _catalog_models  # noqa: F401
+from app.governance.quality import models as _quality_models  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))

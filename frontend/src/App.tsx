@@ -1,34 +1,55 @@
 import { useEffect, useState } from "react";
 import { getHealth } from "./api/client";
+import AssetOverview from "./pages/AssetOverview";
 import "./index.css";
 
-const MODULES = [
-  { name: "Metadata Catalog", path: "/api/v1/catalog" },
-  { name: "Data Quality", path: "/api/v1/quality" },
-  { name: "Lineage", path: "/api/v1/lineage" },
-  { name: "Classification & Grading", path: "/api/v1/classification" },
-  { name: "Business Glossary", path: "/api/v1/glossary" },
-  { name: "AI Capabilities", path: "backend/app/ai" },
+type ModuleKey = "overview" | "catalog" | "quality" | "lineage" | "classification" | "glossary" | "ai";
+
+const MODULES: { key: ModuleKey; name: string; path: string }[] = [
+  { key: "overview", name: "资产总览", path: "frontend/src/pages/AssetOverview.tsx" },
+  { key: "catalog", name: "Metadata Catalog", path: "/api/v1/catalog" },
+  { key: "quality", name: "Data Quality", path: "/api/v1/quality" },
+  { key: "lineage", name: "Lineage", path: "/api/v1/lineage" },
+  { key: "classification", name: "Classification & Grading", path: "/api/v1/classification" },
+  { key: "glossary", name: "Business Glossary", path: "/api/v1/glossary" },
+  { key: "ai", name: "AI Capabilities", path: "backend/app/ai" },
 ];
 
 type BackendStatus = "checking" | "online" | "offline";
 
+function ModulePlaceholder({ module }: { module: { name: string; path: string } }) {
+  return (
+    <section>
+      <h2>{module.name}</h2>
+      <p className="muted">Structure is in place; feature work is tracked per module.</p>
+      <article className="card">
+        <h3>{module.name}</h3>
+        <span className="badge">planned</span>
+        <code>{module.path}</code>
+      </article>
+    </section>
+  );
+}
+
 export default function App() {
   const [status, setStatus] = useState<BackendStatus>("checking");
+  const [active, setActive] = useState<ModuleKey>("overview");
 
   useEffect(() => {
-    let active = true;
+    let cancelled = false;
     getHealth()
       .then((health) => {
-        if (active) setStatus(health.status === "ok" ? "online" : "offline");
+        if (!cancelled) setStatus(health.status === "ok" ? "online" : "offline");
       })
       .catch(() => {
-        if (active) setStatus("offline");
+        if (!cancelled) setStatus("offline");
       });
     return () => {
-      active = false;
+      cancelled = true;
     };
   }, []);
+
+  const activeModule = MODULES.find((module) => module.key === active) ?? MODULES[0];
 
   return (
     <div className="shell">
@@ -40,20 +61,25 @@ export default function App() {
         <span className={`status status--${status}`}>backend: {status}</span>
       </header>
 
+      <nav className="module-nav" aria-label="模块导航">
+        {MODULES.map((module) => (
+          <button
+            type="button"
+            key={module.key}
+            className={module.key === active ? "is-active" : ""}
+            onClick={() => setActive(module.key)}
+          >
+            {module.name}
+          </button>
+        ))}
+      </nav>
+
       <main>
-        <section>
-          <h2>Platform modules</h2>
-          <p className="muted">Structure is in place; feature work is tracked per module.</p>
-          <div className="grid">
-            {MODULES.map((module) => (
-              <article className="card" key={module.name}>
-                <h3>{module.name}</h3>
-                <span className="badge">planned</span>
-                <code>{module.path}</code>
-              </article>
-            ))}
-          </div>
-        </section>
+        {active === "overview" ? (
+          <AssetOverview />
+        ) : (
+          <ModulePlaceholder module={activeModule} />
+        )}
       </main>
 
       <footer className="footer">Skeleton v0.1.0 · React + FastAPI + MySQL</footer>
