@@ -29,6 +29,10 @@ def _ts(days: int = 0, hours: int = 0) -> datetime:
 
 
 # Eight assets spanning every asset_type, several classifications and owners.
+# ``data_category`` is the data-security business category (customer /
+# transaction / finance / marketing / log). The hand-curated mapping keeps the
+# security matrix informative: customer data clusters high-risk (confidential /
+# secret), logs are all secret, while transaction/marketing sit lower.
 ASSETS: list[dict] = [
     {
         "id": "asset.mysql.users_profile",
@@ -39,6 +43,7 @@ ASSETS: list[dict] = [
         "owner": "alice",
         "description": "Core user profile records: identity, contact and status.",
         "classification": "confidential",
+        "data_category": "customer",
         "tags": ["pii", "core", "customer"],
         "row_count": 152340,
     },
@@ -51,6 +56,7 @@ ASSETS: list[dict] = [
         "owner": "bob",
         "description": "Transactional order header rows.",
         "classification": "internal",
+        "data_category": "transaction",
         "tags": ["sales", "finance"],
         "row_count": 987654,
     },
@@ -63,6 +69,7 @@ ASSETS: list[dict] = [
         "owner": "carol",
         "description": "Daily aggregated sales fact table.",
         "classification": "internal",
+        "data_category": "finance",
         "tags": ["sales", "warehouse", "daily"],
         "row_count": 43821,
     },
@@ -74,7 +81,8 @@ ASSETS: list[dict] = [
         "location": "warehouse.customer.customer_360_view",
         "owner": "alice",
         "description": "Denormalized per-customer 360 view across systems.",
-        "classification": "confidential",
+        "classification": "secret",
+        "data_category": "customer",
         "tags": ["customer", "360", "pii"],
         "row_count": 240112,
     },
@@ -87,6 +95,7 @@ ASSETS: list[dict] = [
         "owner": "dave",
         "description": "Raw marketing campaign event stream (Parquet).",
         "classification": "internal",
+        "data_category": "marketing",
         "tags": ["marketing", "events", "parquet"],
         "row_count": 12003300,
     },
@@ -99,6 +108,7 @@ ASSETS: list[dict] = [
         "owner": "erin",
         "description": "Application server access logs, gzip-compressed JSON.",
         "classification": "secret",
+        "data_category": "log",
         "tags": ["logs", "ops"],
         "row_count": 54022100,
     },
@@ -111,6 +121,7 @@ ASSETS: list[dict] = [
         "owner": "frank",
         "description": "CRM contacts feed consumed over REST.",
         "classification": "confidential",
+        "data_category": "customer",
         "tags": ["crm", "contacts", "pii"],
         "row_count": 76543,
     },
@@ -123,6 +134,7 @@ ASSETS: list[dict] = [
         "owner": "bob",
         "description": "Public product master data; safe for external exposure.",
         "classification": "public",
+        "data_category": "marketing",
         "tags": ["product", "master"],
         "row_count": 12345,
     },

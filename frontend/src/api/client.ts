@@ -16,6 +16,7 @@ export interface AssetSummary {
   source: string;
   owner: string | null;
   classification: string | null;
+  data_category: string | null;
   row_count: number | null;
   tags: string[];
   latest_score: number | null;
@@ -31,6 +32,38 @@ export interface AssetDetail extends AssetSummary {
 export interface AssetListResponse {
   items: AssetSummary[];
   total: number;
+}
+
+/**
+ * Aggregated data-security overview (computed server-side). Each view's bucket
+ * counts sum to ``total``; ``unknown`` is its own bucket for rows whose
+ * category/classification is NULL or not a known value. ``pct`` is count/total.
+ */
+export interface CategoryBucket {
+  category: string;
+  count: number;
+  pct: number;
+}
+
+export interface ClassificationBucket {
+  classification: string;
+  count: number;
+  pct: number;
+}
+
+export interface MatrixCell {
+  category: string;
+  classification: string;
+  count: number;
+}
+
+export interface SecurityOverview {
+  total: number;
+  unknown_category: number;
+  unknown_classification: number;
+  by_category: CategoryBucket[];
+  by_classification: ClassificationBucket[];
+  matrix: MatrixCell[];
 }
 
 export type QualityDimension = "completeness" | "uniqueness" | "validity" | "timeliness";
@@ -87,6 +120,9 @@ export async function listAllAssets(): Promise<AssetListResponse> {
 
 export const getAsset = (assetId: string): Promise<AssetDetail> =>
   apiGet<AssetDetail>(`/api/v1/catalog/assets/${encodeURIComponent(assetId)}`);
+
+export const getSecurityOverview = (): Promise<SecurityOverview> =>
+  apiGet<SecurityOverview>("/api/v1/catalog/assets/security-overview");
 
 export const getAssetQualityResults = (assetId: string): Promise<QualityResult[]> =>
   apiGet<QualityResult[]>(
