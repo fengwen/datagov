@@ -1,12 +1,22 @@
 import { useEffect, useState } from "react";
 import { getHealth } from "./api/client";
 import AssetOverview from "./pages/AssetOverview";
+import SecurityOverview from "./pages/SecurityOverview";
 import "./index.css";
 
-type ModuleKey = "overview" | "catalog" | "quality" | "lineage" | "classification" | "glossary" | "ai";
+type ModuleKey =
+  | "overview"
+  | "security"
+  | "catalog"
+  | "quality"
+  | "lineage"
+  | "classification"
+  | "glossary"
+  | "ai";
 
 const MODULES: { key: ModuleKey; name: string; path: string }[] = [
   { key: "overview", name: "资产总览", path: "frontend/src/pages/AssetOverview.tsx" },
+  { key: "security", name: "数据安全概览", path: "frontend/src/pages/SecurityOverview.tsx" },
   { key: "catalog", name: "Metadata Catalog", path: "/api/v1/catalog" },
   { key: "quality", name: "Data Quality", path: "/api/v1/quality" },
   { key: "lineage", name: "Lineage", path: "/api/v1/lineage" },
@@ -77,6 +87,8 @@ export default function App() {
       <main>
         {active === "overview" ? (
           <AssetOverview />
+        ) : active === "security" ? (
+          <SecurityOverview />
         ) : (
           <ModulePlaceholder module={activeModule} />
         )}

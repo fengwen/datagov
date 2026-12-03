@@ -5,7 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.governance.catalog import service
-from app.governance.catalog.schemas import AssetDetail, AssetListResponse, AssetSummary
+from app.governance.catalog.schemas import (
+    AssetDetail,
+    AssetListResponse,
+    AssetSummary,
+    SecurityOverview,
+)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -26,6 +31,15 @@ def list_assets(
         for asset in assets
     ]
     return AssetListResponse(items=items, total=service.count_assets(db))
+
+
+# Registered before ``/assets/{asset_id}`` on purpose: both paths match
+# ``/assets/security-overview``, and the literal route must win over the
+# path-parameter route (FastAPI resolves in declaration order). Do not move it.
+@router.get("/assets/security-overview", response_model=SecurityOverview)
+def get_security_overview(db: Session = Depends(get_db)) -> SecurityOverview:
+    """Return the data-security overview: by category, by classification, matrix."""
+    return SecurityOverview.model_validate(service.security_overview(db))
 
 
 @router.get("/assets/{asset_id}", response_model=AssetDetail)

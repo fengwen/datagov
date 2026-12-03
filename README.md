@@ -60,6 +60,23 @@ results. Backed by three endpoints (see `/docs`):
 | GET | `/api/v1/catalog/assets/{asset_id}` | One asset's full detail (404 when absent) |
 | GET | `/api/v1/quality/assets/{asset_id}/results` | An asset's quality results, newest first |
 
+**Data security overview** (data classification + grading) — a dashboard page
+showing three views of the asset base, all computed server-side by one endpoint:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/catalog/assets/security-overview` | Assets by business ``data_category``, by ``classification``, and their matrix |
+
+``assets.data_category`` is the data-security business category (``customer`` /
+``transaction`` / ``finance`` / ``marketing`` / ``log``), separate from
+``classification`` (sensitivity level). It is nullable (added in migration 0003)
+so rows created before it existed stay valid. The response reports, for each
+view, a bucket per known value **plus** an ``unknown`` bucket; rows whose
+category or classification is NULL / empty / off-enum count under ``unknown``.
+Every view's bucket counts sum to the response's ``total`` (the common
+denominator); ``pct`` is ``count / total``. The route is registered before
+``/assets/{asset_id}`` so the literal path is not captured by the id parameter.
+
 The other governance modules remain read-only placeholders.
 
 ## Local setup

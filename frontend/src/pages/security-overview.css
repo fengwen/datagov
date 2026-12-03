@@ -1,0 +1,230 @@
+/* Security Overview module styles. Reuses shell variables and base classes
+   (.card, .stat, .muted, .error-text) and adds module-specific layout. */
+
+.security__head {
+  margin-bottom: 16px;
+}
+
+.security__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+/* ---- Top summary tiles ---- */
+.security-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.security-tiles .stat {
+  background: #fff;
+  border: 1px solid #dde3ec;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.security-tiles .stat__label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #60708a;
+}
+
+.security-tiles .stat__value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1b2430;
+}
+
+/* ---- Panels ---- */
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.panel__head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.panel__hint {
+  font-size: 0.78rem;
+  color: #8090a6;
+}
+
+/* ---- Category horizontal bars ---- */
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 64px 1fr 96px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+}
+
+.bar-label {
+  color: #3a465c;
+}
+
+.bar-track {
+  position: relative;
+  display: block;
+  height: 16px;
+  background: #eef1f6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 8px;
+  min-width: 2px;
+  transition: width 0.3s ease;
+}
+
+.bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #52627c;
+}
+
+/* ---- Classification donut + legend ---- */
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut-total {
+  font-size: 1.7rem;
+  font-weight: 700;
+  fill: #1b2430;
+}
+
+.donut-caption {
+  font-size: 0.72rem;
+  fill: #8090a6;
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 160px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.legend__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.legend__name {
+  color: #3a465c;
+}
+
+.legend__value {
+  margin-left: auto;
+  color: #52627c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Category x classification heatmap ---- */
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.matrix th,
+.matrix td {
+  padding: 10px 12px;
+  border: 1px solid #eef1f6;
+}
+
+.matrix thead th,
+.matrix tbody th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #52627c;
+  background: #fafbfd;
+  white-space: nowrap;
+}
+
+.matrix tbody th {
+  text-align: left;
+}
+
+.matrix-cell {
+  font-variant-numeric: tabular-nums;
+  color: #52627c;
+}
+
+.matrix-cell.has-value {
+  color: #0b1a33;
+  font-weight: 600;
+}
+
+/* ---- Empty state ---- */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-state p {
+  margin: 4px 0;
+}
+
+.error-text {
+  color: #8b1f1f;
+  background: #fde3e3;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
