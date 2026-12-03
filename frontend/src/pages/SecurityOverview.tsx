@@ -138,11 +138,13 @@ function Donut({ buckets, total }: { buckets: ClassificationBucket[]; total: num
   );
 }
 
-function CategoryBars({ buckets, max }: { buckets: CategoryBucket[]; max: number }) {
+function CategoryBars({ buckets }: { buckets: CategoryBucket[] }) {
   return (
     <ul className="bars">
       {buckets.map((bucket) => {
-        const width = max > 0 ? (bucket.count / max) * 100 : 0;
+        // Width is the asset's share of the total (pct = count/total*100), so
+        // bar length is directly comparable across the whole catalog.
+        const width = bucket.pct;
         return (
           <li key={bucket.category} className="bar-row">
             <span className="bar-label">{label(CATEGORY_LABELS, bucket.category)}</span>
@@ -263,10 +265,6 @@ export default function SecurityOverviewPage() {
   }, []);
 
   const isEmpty = state === "ready" && (data?.total ?? 0) === 0;
-  const categoryMax = useMemo(
-    () => (data ? data.by_category.reduce((acc, b) => Math.max(acc, b.count), 0) : 0),
-    [data],
-  );
 
   return (
     <section className="security">
@@ -310,7 +308,7 @@ export default function SecurityOverviewPage() {
                 <h3>数据资产分类概览</h3>
                 <span className="panel__hint">按业务分类 · 合计 {data.total}</span>
               </header>
-              <CategoryBars buckets={data.by_category} max={categoryMax} />
+              <CategoryBars buckets={data.by_category} />
             </article>
 
             <article className="card panel">
